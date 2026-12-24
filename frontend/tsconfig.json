@@ -9,10 +9,17 @@
       "@routes/*": ["./frontend/src/routes/*"],
       "@services/*": ["./frontend/src/services/*"],
       "@utils/*": ["./frontend/src/utils/*"],
-      "@models/*": ["../shared/src/models/*"],
+      "@shared/*": ["../shared/src/*"]
     },
     "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "composite": true
   },
+  "include": [
+    "frontend/src/**/*.ts",
+    "frontend/src/**/*.tsx",
+    "../shared/src/**/*.ts"
+  ],
   "files": [],
   "references": [
     { "path": "./tsconfig.app.json" },

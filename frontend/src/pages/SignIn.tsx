@@ -1,12 +1,13 @@
 import { Input, Image, Button, VStack, Field } from "@chakra-ui/react";
 import { PasswordInput } from "@components/ui/password-input";
-import { useAuth } from "@utils/auth";
+import { useSession } from "@shared/context/auth";
+import { toaster } from "@utils/toaster";
 import { useLayoutEffect, useState, type SubmitEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
 const SignIn = () => {
   const navigate = useNavigate();
-  const { signInUser } = useAuth();
+  const { signIn } = useSession();
 
   const [usernameOrEmail, setUsernameOrEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,7 +21,17 @@ const SignIn = () => {
       return;
     }
 
-    signInUser({ usernameOrEmail, password });
+    const { success, status, statusText, message } = await signIn({
+      usernameOrEmail,
+      password,
+    });
+
+    toaster.create({
+      title: `${success ? "Code" : "Error"} ${status} ${statusText}`,
+      description: message,
+      type: success ? "success" : "error",
+      closable: true,
+    });
   };
 
   useLayoutEffect(() => {
@@ -41,7 +52,7 @@ const SignIn = () => {
         gap={3}
       >
         <Field.Root required>
-          <Field.Label color="white">
+          <Field.Label color="text">
             Username or Email <Field.RequiredIndicator />
           </Field.Label>
           <Input
@@ -51,7 +62,7 @@ const SignIn = () => {
           />
         </Field.Root>
         <Field.Root required>
-          <Field.Label color="white">
+          <Field.Label color="text">
             Password <Field.RequiredIndicator />
           </Field.Label>
           <PasswordInput
@@ -65,7 +76,7 @@ const SignIn = () => {
           variant="solid"
           type="submit"
           colorPalette="orange"
-          color="white"
+          color="text"
           disabled={!isFormValid}
         >
           Sign In
@@ -73,9 +84,9 @@ const SignIn = () => {
         <Button
           variant="ghost"
           color="orange.fg"
-          onClick={() => navigate("/register")}
+          onClick={() => navigate("/sign-up")}
         >
-          New user? Register here
+          New user? Sign up here
         </Button>
       </VStack>
     </VStack>

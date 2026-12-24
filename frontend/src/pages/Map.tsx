@@ -1,168 +1,106 @@
 import { useColorMode } from "@components/ui/color-mode";
-import { useTrip } from "@hooks/trip";
+import { useTrip } from "@shared/hooks/trip";
 import {
-  DirectionsRenderer,
-  DirectionsService,
-  GoogleMap,
-} from "@react-google-maps/api";
+  AdvancedMarker,
+  ColorScheme,
+  ControlPosition,
+  Map as GoogleMap,
+  MapControl,
+  Pin,
+  Polyline,
+  useMap,
+} from "@vis.gl/react-google-maps";
 import { LuInfo } from "react-icons/lu";
-import { useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Box, IconButton, useMediaQuery } from "@chakra-ui/react";
 import Loading from "@components/Loading";
-import { RouteColors } from "@constants/google";
-import { toaster } from "@utils/toaster";
+// import { toaster } from "@utils/toaster";
 import TripDetailsCard from "@components/TripDetailsCard";
 import TripDetailsDrawer from "@components/TripDetailsDrawer";
+import { googleApi } from "@services/axiosInstance";
+import type { GoogleRoute, LatLng } from "@shared/types/google";
+import { getWaypointCoordinates } from "@shared/utils";
+import { tripsApi } from "@services/axiosInstance";
+import { Colors } from "@shared/constants/color";
+
+type GoogleMapCamera = {
+  center: { lat: number; lng: number };
+  zoom: number;
+};
 
 const Map = () => {
   const { tripId = "" } = useParams();
   const { colorMode } = useColorMode();
   const [isLandscape] = useMediaQuery(["(orientation: landscape)"]);
-
-  const [map, setMap] = useState<google.maps.Map | null>(null);
-  console.log("Map:", map);
-  const [directions, setDirections] = useState<
-    google.maps.DirectionsResult | undefined
-  >();
-  const [isTripRendered, setIsTripRendered] = useState(false);
-  const [areRoutesSelected, setAreRoutesSelected] = useState<boolean[]>([]);
+  const [camera, setCamera] = useState<GoogleMapCamera>({
+    center: { lat: 40.7128, lng: -74.006 },
+    zoom: 10,
+  });
+  const [routes, setRoutes] = useState<GoogleRoute[]>([]);
+  const [selectedRouteIndex, setSelectedRouteIndex] = useState(0);
+  const [markerCoordinates, setMarkerCoordinates] = useState<LatLng[]>([]);
+  const [areRoutesSelected, setAreRoutesSelected] = useState<boolean[]>([
+    true,
+    true,
+    true,
+  ]);
   const [isInfoVisible, setIsInfoVisible] = useState(false);
-  const [areRouteAlternativesAllowed, setAreRouteAlternativesAllowed] =
-    useState(true);
   const [tab, setTab] = useState("details");
 
-  const { routes = [] } = directions || {};
+  const { trip, isLoading } = useTrip({ tripId, tripsAxiosApi: tripsApi });
 
-  const { trip, isLoading } = useTrip(tripId);
-  const { name = "", waypoints = [] } = trip || {};
-  const origin = waypoints[0];
-  const stops: google.maps.DirectionsWaypoint[] =
-    waypoints.length <= 2
-      ? []
-      : waypoints
-          .toSpliced(0, 1)
-          .toSpliced(waypoints.length - 2)
-          .map((waypoint) => ({
-            location: waypoint,
-            stopover: true,
-          }));
-  const destination = waypoints[waypoints.length - 1];
+  const { waypoints = [] } = trip || {};
 
-  const onMapLoad = (map: google.maps.Map) => {
-    const bounds = new google.maps.LatLngBounds();
-    map.fitBounds(bounds);
-    setMap(map);
-  };
-  const onMapUnmount = () => {
-    setMap(null);
-  };
+  const map = useMap();
 
-  const directionsServiceCallback = (
-    response: google.maps.DirectionsResult | null,
-    status: google.maps.DirectionsStatus
-  ) => {
-    if (directions) {
-      return;
-    }
-    switch (status) {
-      // Directions successfully fetched
-      case google.maps.DirectionsStatus.OK:
-        setDirections(response as google.maps.DirectionsResult);
-        setAreRoutesSelected(response!.routes.map(() => true));
-        toaster.create({
-          title: "Success",
-          description: `Routes found successfully for trip "${name}"`,
-          type: "success",
-          closable: true,
-        });
-        break;
-      case google.maps.DirectionsStatus.INVALID_REQUEST:
-        toaster.create({
-          title: "Invalid Request",
-          description: "Route cannot be rendered",
-          type: "error",
-          closable: true,
-        });
-        break;
-      // At least one waypoint cannot be found
-      case google.maps.DirectionsStatus.NOT_FOUND:
-        toaster.create({
-          title: "Not Found",
-          description: "At least one waypoint is not found",
-          type: "error",
-          closable: true,
-        });
-        break;
-      // No routes can be found between origin and destination
-      case google.maps.DirectionsStatus.ZERO_RESULTS:
-        toaster.create({
-          title: "Zero Results",
-          description: "No routes found between origin and destination",
-          type: "error",
-          closable: true,
-        });
-        break;
-      // Too many waypoints
-      case google.maps.DirectionsStatus.MAX_WAYPOINTS_EXCEEDED:
-        toaster.create({
-          title: "Too Many Waypoints",
-          description: "Too many waypoints added to trip",
-          type: "error",
-          closable: true,
-        });
-        break;
-      // Query limit reached
-      case google.maps.DirectionsStatus.OVER_QUERY_LIMIT:
-        toaster.create({
-          title: "Too Many Requests",
-          description: "Please wait a few minutes to reset query limit",
-          type: "error",
-          closable: true,
-        });
-        break;
-      // Webpage denied to use directions service
-      case google.maps.DirectionsStatus.REQUEST_DENIED:
-        toaster.create({
-          title: "Request Denied",
-          description: "Directions service is not allowed",
-          type: "error",
-          closable: true,
-        });
-        break;
-      // @ts-expect-error This error exists but
-      // is not part of google.maps.DirectionsStatus enum
-      case "MAX_ROUTE_LENGTH_EXCEEDED": {
-        const numOfRoutes = response?.routes?.length ?? 0;
-        if (numOfRoutes <= 1) {
-          toaster.create({
-            title: "Zero Results",
-            description: "No routes found between origin and destination",
-            type: "error",
-            closable: true,
-          });
-          break;
+  const getRoutes = useCallback(async () => {
+    const { data } = await googleApi.computeRoutes({
+      waypoints,
+      travelMode: "DRIVING",
+    });
+
+    const { response } = data;
+
+    const { routes = [] } = response || {};
+    setRoutes(routes);
+    return routes;
+  }, [waypoints]);
+
+  const formattedMarkerCoordinates: google.maps.LatLngLiteral[] =
+    markerCoordinates.map(({ latitude, longitude }) => ({
+      lat: latitude,
+      lng: longitude,
+    }));
+
+  useEffect(() => {
+    if (!map) return;
+
+    const fitRouteInMap = async () => {
+      const routes = await getRoutes();
+
+      const route = routes[0];
+      if (route.viewport) {
+        // Place all advanced markers
+        const markerCoordinates = getWaypointCoordinates(route);
+        setMarkerCoordinates(markerCoordinates);
+
+        // Fit to map view
+        const { high, low } = route.viewport;
+        const bounds: google.maps.LatLngBoundsLiteral = {
+          north: high.latitude,
+          south: low.latitude,
+          east: high.longitude,
+          west: low.longitude,
+        };
+        if (map) {
+          map.fitBounds(bounds);
         }
-        setAreRouteAlternativesAllowed(false);
-        setDirections(undefined);
-        break;
       }
-      // Catch other errors
-      default:
-        console.error("Error fetching directions:", status);
-        toaster.create({
-          title: "Unknown Error",
-          description: "Server error occured",
-          type: "error",
-          closable: true,
-        });
-        break;
-    }
-  };
+    };
 
-  const onDirectionsRendererOnload = () => {
-    setIsTripRendered(true);
-  };
+    fitRouteInMap();
+  }, [getRoutes, map]);
 
   useLayoutEffect(() => {
     if (trip) {
@@ -187,8 +125,8 @@ const Map = () => {
           isInfoVisible={isInfoVisible}
           setIsInfoVisible={setIsInfoVisible}
           routes={routes}
-          areRoutesSelected={areRoutesSelected}
-          setAreRoutesSelected={setAreRoutesSelected}
+          selectedRouteIndex={selectedRouteIndex}
+          setSelectedRouteIndex={setSelectedRouteIndex}
           tab={tab}
           setTab={setTab}
         />
@@ -205,69 +143,44 @@ const Map = () => {
         />
       )}
       <GoogleMap
-        onLoad={onMapLoad}
-        onUnmount={onMapUnmount}
-        mapContainerStyle={{
+        mapId={import.meta.env.VITE_GOOGLE_MAPS_ID}
+        style={{
           width: "100%",
           height: "calc(100vh - 120px)",
           borderRadius: "0.375rem",
         }}
-        options={{
-          mapTypeControlOptions: {
-            style: google.maps.MapTypeControlStyle.DROPDOWN_MENU,
-            position: google.maps.ControlPosition.TOP_RIGHT,
-          },
-          fullscreenControl: false,
-          colorScheme:
-            colorMode === "dark"
-              ? google.maps.ColorScheme.DARK
-              : google.maps.ColorScheme.LIGHT,
-        }}
+        {...camera}
+        colorScheme={
+          colorMode === "dark" ? ColorScheme.DARK : ColorScheme.LIGHT
+        }
+        onCameraChanged={(e) => setCamera(e.detail)}
+        streetViewControl
       >
-        <IconButton
-          onClick={() => setIsInfoVisible(!isInfoVisible)}
-          left={2}
-          top={2}
-          bgColor={{ _light: "white", _dark: "#444444" }}
-          color={{ _light: "black", _dark: "white" }}
-        >
-          <LuInfo />
-        </IconButton>
-        {!isTripRendered && <Loading />}
-        <DirectionsService
-          options={{
-            origin,
-            waypoints: stops,
-            destination,
-            travelMode: google.maps.TravelMode.DRIVING,
-            provideRouteAlternatives: areRouteAlternativesAllowed,
-          }}
-          callback={directionsServiceCallback}
-        />
-        {routes.map((route, routeIndex) => {
-          const isRouteSelected = areRoutesSelected.find(
-            (_, i) => i === routeIndex
-          );
-
-          return (
-            isRouteSelected && (
-              <DirectionsRenderer
-                key={route.summary}
-                directions={directions}
-                routeIndex={routeIndex}
-                onLoad={onDirectionsRendererOnload}
-                options={{
-                  polylineOptions: {
-                    strokeColor: RouteColors[routeIndex],
-                    strokeWeight: 5,
-                    strokeOpacity: 0.6,
-                    geodesic: true,
-                  },
-                }}
-              />
-            )
-          );
-        })}
+        {formattedMarkerCoordinates.map((markerCoordinate, i) => (
+          <AdvancedMarker key={i} position={markerCoordinate}>
+            <Pin glyphText={String.fromCharCode(i + 65)} glyphColor="white" />
+          </AdvancedMarker>
+        ))}
+        {routes.map((route, i) => (
+          <Polyline
+            key={i}
+            encodedPath={route.polyline.encodedPolyline}
+            strokeColor={Colors.BLUE}
+            strokeWeight={6}
+            strokeOpacity={selectedRouteIndex === i ? 1 : 0.3}
+            zIndex={selectedRouteIndex === i ? 1 : 0}
+          />
+        ))}
+        <MapControl position={ControlPosition.TOP_LEFT}>
+          <IconButton
+            onClick={() => setIsInfoVisible(!isInfoVisible)}
+            top={2.5}
+            bgColor={{ _light: "white", _dark: "#444444" }}
+            color={{ _light: "black", _dark: "white" }}
+          >
+            <LuInfo />
+          </IconButton>
+        </MapControl>
       </GoogleMap>
     </Box>
   );

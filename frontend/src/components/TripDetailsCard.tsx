@@ -1,14 +1,15 @@
 import { Card, HStack, CloseButton } from "@chakra-ui/react";
 import TripTabs from "@components/TripTabs";
-import type Trip from "@models/trip";
+import type Trip from "@shared/models/trip";
+import type { GoogleRoute } from "@shared/types/google";
 
 type TripDetailsProps = {
   trip: Trip;
   isInfoVisible: boolean;
   setIsInfoVisible: (isInfoVisible: boolean) => void;
-  routes: google.maps.DirectionsRoute[];
-  areRoutesSelected: boolean[];
-  setAreRoutesSelected: (areRoutesSelected: boolean[]) => void;
+  routes: GoogleRoute[];
+  selectedRouteIndex: number;
+  setSelectedRouteIndex: (routeIndex: number) => void;
   tab: string;
   setTab: (tab: string) => void;
 };
@@ -19,8 +20,8 @@ const TripDetailsCard = (props: TripDetailsProps) => {
     isInfoVisible,
     setIsInfoVisible,
     routes,
-    areRoutesSelected,
-    setAreRoutesSelected,
+    selectedRouteIndex,
+    setSelectedRouteIndex,
     tab,
     setTab,
   } = props;
@@ -32,7 +33,7 @@ const TripDetailsCard = (props: TripDetailsProps) => {
       variant="subtle"
       size="lg"
       bgColor={{ _light: "orange.500" }}
-      color="white"
+      color="text"
       width={isInfoVisible ? 600 : 0}
       data-state="open"
       transition="width 0.5s ease"
@@ -42,7 +43,7 @@ const TripDetailsCard = (props: TripDetailsProps) => {
       <Card.Header as={HStack} justifyContent="space-between">
         <Card.Title>{name}</Card.Title>
         <CloseButton
-          color="white"
+          color="text"
           colorPalette="red"
           _hover={{ bgColor: { _light: "white" }, color: "red" }}
           onClick={() => setIsInfoVisible(false)}
@@ -54,8 +55,8 @@ const TripDetailsCard = (props: TripDetailsProps) => {
           tab={tab}
           setTab={setTab}
           routes={routes}
-          areRoutesSelected={areRoutesSelected}
-          setAreRoutesSelected={setAreRoutesSelected}
+          selectedRouteIndex={selectedRouteIndex}
+          setSelectedRouteIndex={setSelectedRouteIndex}
         />
       </Card.Body>
     </Card.Root>

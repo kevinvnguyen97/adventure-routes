@@ -1,5 +1,4 @@
 import type { SystemStyleObject } from "@chakra-ui/react";
-import type { Libraries } from "@react-google-maps/api";
 
 export const autocompleteCss: Record<string, SystemStyleObject> = {
   // Entire container for the autocomplete dropdown
@@ -48,19 +47,3 @@ export const autocompleteCss: Record<string, SystemStyleObject> = {
     fontSize: "14px !important",
   },
 };
-
-export const googleLibraries: Libraries = ["places"];
-
-const Colors = {
-  MUTCD_GREEN: "#006B54",
-  BLUE: "#0000FF",
-  RED: "#FF0000",
-  MUTCD_BROWN: "#660000",
-} as const;
-
-export const RouteColors = [
-  Colors.MUTCD_GREEN,
-  Colors.BLUE,
-  Colors.RED,
-  Colors.MUTCD_BROWN,
-];

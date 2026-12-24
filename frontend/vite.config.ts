@@ -6,7 +6,6 @@ const SECTIONS = [
   "components",
   "constants",
   "hooks",
-  "models",
   "pages",
   "providers",
   "routes",
@@ -24,6 +23,9 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       watch: {
         usePolling: true,
+      },
+      fs: {
+        allow: [".."],
       },
       allowedHosts: ["adventure-routes.com"],
       proxy: {
@@ -59,6 +61,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [react()],
     resolve: {
+      dedupe: ["react", "react-dom"],
       alias: [
         ...SECTIONS.map((section) => ({
           find: `@${section}`,
@@ -67,10 +70,8 @@ export default defineConfig(({ mode }) => {
           ),
         })),
         {
-          find: "@models",
-          replacement: fileURLToPath(
-            new URL("../shared/src/models", import.meta.url),
-          ),
+          find: "@shared",
+          replacement: fileURLToPath(new URL("../shared/src", import.meta.url)),
         },
       ],
     },

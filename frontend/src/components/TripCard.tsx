@@ -12,10 +12,10 @@ import {
 } from "@chakra-ui/react";
 import { LuMap, LuPencil } from "react-icons/lu";
 import TripFormDialog from "@components/TripFormDialog";
-import type Trip from "@models/trip";
+import type Trip from "@shared/models/trip";
 import { useNavigate } from "react-router-dom";
-import type { TripFormArgs } from "@hooks/trip";
 import { defaultActivities } from "@constants/activities";
+import type { TripFormArgs } from "@shared/types/api";
 
 type TripCardProps = {
   trip: Trip;
@@ -29,7 +29,7 @@ const TripCard = (props: TripCardProps) => {
     <Card.Root
       bgColor={{ _light: "orange.500" }}
       width="100%"
-      color="white"
+      color="text"
       variant="subtle"
     >
       <HStack
@@ -40,23 +40,21 @@ const TripCard = (props: TripCardProps) => {
         <Box width="100%">
           <Card.Header>
             <Card.Title>{trip.name}</Card.Title>
-            <Card.Description color="white">
-              {trip.description}
-            </Card.Description>
+            <Card.Description color="text">{trip.description}</Card.Description>
           </Card.Header>
           <Card.Body>
-            <Card.Description color="white">
+            <Card.Description color="text">
               <Span fontWeight="bold">Origin: </Span>
               <Span>{trip.waypoints[0]}</Span>
             </Card.Description>
-            <Card.Description color="white">
+            <Card.Description color="text">
               <Span fontWeight="bold">Destination: </Span>
               <Span>{trip.waypoints[trip.waypoints.length - 1]}</Span>
             </Card.Description>
           </Card.Body>
           <Card.Footer>
             <Wrap gap={0.5}>
-              {trip.activities?.map((activity, i) => {
+              {trip.activities?.map((activity) => {
                 const activityIcon = defaultActivities.find(
                   (defaultActivity) => defaultActivity.text === activity,
                 )?.icon;
@@ -80,7 +78,7 @@ const TripCard = (props: TripCardProps) => {
         >
           <CloseButton
             onClick={deleteTrip}
-            color="white"
+            color="text"
             colorPalette="red"
             _hover={{ bgColor: { _light: "white" }, color: "red" }}
           />
@@ -88,7 +86,7 @@ const TripCard = (props: TripCardProps) => {
             trip={trip}
             triggerButton={
               <IconButton
-                color="white"
+                color="text"
                 bgColor={{ _hover: { _light: "orange.600" } }}
               >
                 <LuPencil />
@@ -97,7 +95,7 @@ const TripCard = (props: TripCardProps) => {
             upsertTrip={upsertTrip}
           />
           <IconButton
-            color="white"
+            color="text"
             bgColor={{ _hover: { _light: "orange.600" } }}
             onClick={() => navigate(`map/${trip._id}`)}
           >

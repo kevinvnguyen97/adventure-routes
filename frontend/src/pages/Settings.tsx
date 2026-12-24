@@ -1,11 +1,11 @@
 import { VStack, Table, IconButton } from "@chakra-ui/react";
 import UserAvatar from "@components/UserAvatar";
-import { useAuth } from "@utils/auth";
+import { useSession } from "@shared/context/auth";
 import { useLayoutEffect } from "react";
 import { LuPencil } from "react-icons/lu";
 
 const Settings = () => {
-  const { user } = useAuth();
+  const { user } = useSession();
 
   const { firstName, lastName, username, email, phoneNumber } = user || {};
 
@@ -27,7 +27,7 @@ const Settings = () => {
         _hover={{ cursor: "pointer" }}
         size="2xl"
       />
-      <Table.Root width={500} variant="line" size="lg" color="white">
+      <Table.Root width={500} variant="line" size="lg" color="text">
         <Table.Row bgColor="transparent">
           <Table.Cell fontWeight="bold">Name</Table.Cell>
           <Table.Cell>{name}</Table.Cell>

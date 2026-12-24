@@ -1,0 +1,22 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@shared/*": ["../shared/src/*"],
+      "@/*": ["./src/*"],
+      "@/assets/*": ["./assets/*"]
+    },
+    "moduleResolution": "node16",
+    "module": "node16"
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts",
+    "../shared/src/**/*",
+    "app.config.js",
+    "metro.config.js"
+  ]
+}

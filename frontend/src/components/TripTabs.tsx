@@ -7,22 +7,29 @@ import {
   Separator,
   HStack,
 } from "@chakra-ui/react";
-import type Trip from "@models/trip";
+import type Trip from "@shared/models/trip";
 import { LuInfo, LuMap, LuMessageCircle, LuSettings } from "react-icons/lu";
 import TripDirections from "@components/TripDirections";
 import { defaultActivities } from "@constants/activities";
+import type { GoogleRoute } from "@shared/types/google";
 
 type TripTabsProps = {
   trip: Trip;
   tab: string;
   setTab: (tab: string) => void;
-  routes: google.maps.DirectionsRoute[];
-  areRoutesSelected: boolean[];
-  setAreRoutesSelected: (areRoutesSelected: boolean[]) => void;
+  routes: GoogleRoute[];
+  selectedRouteIndex: number;
+  setSelectedRouteIndex: (routeIndex: number) => void;
 };
 const TripTabs = (props: TripTabsProps) => {
-  const { trip, tab, setTab, routes, areRoutesSelected, setAreRoutesSelected } =
-    props;
+  const {
+    trip,
+    tab,
+    setTab,
+    routes,
+    selectedRouteIndex,
+    setSelectedRouteIndex,
+  } = props;
   const { description, activities = [], waypoints } = trip;
 
   return (
@@ -36,28 +43,28 @@ const TripTabs = (props: TripTabsProps) => {
       <Tabs.List>
         <Tabs.Trigger
           value="details"
-          color="white"
+          color="text"
           _selected={{ bgColor: { _light: "orange.600", _dark: "gray.800" } }}
         >
           <LuInfo size={25} />
         </Tabs.Trigger>
         <Tabs.Trigger
           value="directions"
-          color="white"
+          color="text"
           _selected={{ bgColor: { _light: "orange.600", _dark: "gray.800" } }}
         >
           <LuMap size={25} />
         </Tabs.Trigger>
         <Tabs.Trigger
           value="comments"
-          color="white"
+          color="text"
           _selected={{ bgColor: { _light: "orange.600", _dark: "gray.800" } }}
         >
           <LuMessageCircle size={25} />
         </Tabs.Trigger>
         <Tabs.Trigger
           value="settings"
-          color="white"
+          color="text"
           _selected={{ bgColor: { _light: "orange.600", _dark: "gray.800" } }}
         >
           <LuSettings size={25} />
@@ -72,7 +79,7 @@ const TripTabs = (props: TripTabsProps) => {
             const isDestination = i === waypoints.length - 1;
 
             return (
-              <Text>
+              <Text key={waypoint}>
                 <Span fontWeight="bold">
                   {isOrigin ? "Origin" : isDestination ? "Destination" : "Stop"}{" "}
                   {`(${String.fromCharCode(i + 65)}): `}
@@ -82,7 +89,7 @@ const TripTabs = (props: TripTabsProps) => {
             );
           })}
           <Wrap gap={0.5}>
-            {activities.map((activity, i) => {
+            {activities.map((activity) => {
               const activityIcon = defaultActivities.find(
                 (defaultActivity) => defaultActivity.text === activity,
               )?.icon;
@@ -101,8 +108,8 @@ const TripTabs = (props: TripTabsProps) => {
         <Tabs.Content value="directions">
           <TripDirections
             routes={routes}
-            areRoutesSelected={areRoutesSelected}
-            setAreRoutesSelected={setAreRoutesSelected}
+            selectedRouteIndex={selectedRouteIndex}
+            setSelectedRouteIndex={setSelectedRouteIndex}
           />
         </Tabs.Content>
         <Tabs.Content value="comments">Comments</Tabs.Content>
