@@ -1,4 +1,4 @@
-import { GoogleRoute, LatLng } from "../types/google";
+import type { GoogleRoute, LatLng } from "../types/google";
 
 export const getWaypointCoordinates = (route: GoogleRoute): LatLng[] => {
   const markerCoordinatesBetweenLegs: LatLng[] = route.legs.flatMap(

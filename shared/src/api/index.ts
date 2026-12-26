@@ -11,7 +11,7 @@ import type {
   UpsertTripArgs,
 } from "../types/api";
 import type { AxiosInstance, AxiosResponse } from "axios";
-import { ComputeRoutesArgs, ComputeRoutesResponse } from "../types/google";
+import type { ComputeRoutesArgs, ComputeRoutesResponse } from "../types/google";
 
 type SignInAxiosResponse = AxiosResponse<SignInResponse, any, {}, any>;
 type StandardAxiosResponse = AxiosResponse<ServerResponse, any, {}, any>;
