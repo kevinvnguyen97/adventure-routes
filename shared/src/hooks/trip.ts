@@ -1,4 +1,4 @@
-import { TripsApiFunctions } from "../api";
+import type { TripsApiFunctions } from "../api";
 import type Trip from "../models/trip";
 import type { UpsertTripArgs } from "../types/api";
 import { useCallback, useEffect, useState } from "react";

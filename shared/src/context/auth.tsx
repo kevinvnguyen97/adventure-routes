@@ -1,15 +1,15 @@
-import React, {
+import {
   use,
   createContext,
   useState,
   useEffect,
-  ReactNode,
+  type ReactNode,
   useCallback,
 } from "react";
-import { AxiosError } from "axios";
-import { SignInArgs, SignUpArgs } from "../types/api";
-import { UserWithoutPassword } from "../models/user";
-import { UsersApiFunctions } from "../api";
+import type { AxiosError } from "axios";
+import type { SignInArgs, SignUpArgs } from "../types/api";
+import type { UserWithoutPassword } from "../models/user";
+import type { UsersApiFunctions } from "../api";
 
 type DataResponse = {
   status: number;

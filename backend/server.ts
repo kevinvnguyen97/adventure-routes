@@ -34,7 +34,7 @@ const startDatabase = async () => {
     app.use("/google", googleRouter);
 
     const server = app.listen(port, host, () => {
-      console.log(`Server started at http://{host}:${port}`);
+      console.log(`Server started at http://${host}:${port}`);
     });
 
     console.log("Database connection established successfully.");
