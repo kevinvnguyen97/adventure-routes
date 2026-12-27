@@ -3,7 +3,10 @@ FROM node:24-alpine AS development
 
 WORKDIR /app
 
+COPY shared/ ./shared/
+
 # Copy dependency files for frontend
+WORKDIR /app/frontend
 COPY frontend/package*.json ./
 
 # To access files outside the frontend context, we handle the root context in compose,
@@ -12,8 +15,6 @@ RUN npm install
 
 # Copy frontend source code
 COPY frontend/ .
-# Copy shared folder for frontend usage
-COPY shared/ ./shared/
 
 EXPOSE 5173
 
