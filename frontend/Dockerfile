@@ -6,15 +6,14 @@ WORKDIR /app
 COPY shared/ ./shared/
 
 # Copy dependency files for frontend
-WORKDIR /app/frontend
-COPY frontend/package*.json ./
+COPY package*.json ./
 
 # To access files outside the frontend context, we handle the root context in compose,
 # but for separate builds, we ensure the shared folder is mounted or explicitly copied.
 RUN npm install
 
 # Copy frontend source code
-COPY frontend/ .
+COPY . .
 
 EXPOSE 5173
 
