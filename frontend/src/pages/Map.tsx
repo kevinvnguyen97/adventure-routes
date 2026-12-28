@@ -80,7 +80,7 @@ const Map = () => {
       const routes = await getRoutes();
 
       const route = routes[0];
-      if (route.viewport) {
+      if (route && route.viewport) {
         // Place all advanced markers
         const markerCoordinates = getWaypointCoordinates(route);
         setMarkerCoordinates(markerCoordinates);
