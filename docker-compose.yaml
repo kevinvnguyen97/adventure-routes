@@ -19,8 +19,8 @@ services:
     image: kevinvnguyen97/adventure-routes-frontend
     container_name: adventure-routes-frontend
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: frontend/Dockerfile
       platforms:
         - "linux/amd64"
         - "linux/arm64"
