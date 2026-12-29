@@ -1,4 +1,4 @@
-import { Accordion, Checkbox } from "@chakra-ui/react";
+import { Accordion, RadioGroup } from "@chakra-ui/react";
 import { formatDirections } from "@utils/directions";
 import { formatImperialDistance } from "@utils/distance";
 import { formatDuration } from "@utils/duration";
@@ -8,12 +8,11 @@ import LegAccordion from "@components/LegAccordion";
 
 type RouteAccordionProps = {
   route: GoogleRoute;
-  isRouteSelected: boolean;
-  onRouteChecked: () => void;
+  routeIndex: number;
   roadSignColor: string;
 };
 const RouteAccordion = (props: RouteAccordionProps) => {
-  const { route, isRouteSelected, onRouteChecked, roadSignColor } = props;
+  const { route, routeIndex, roadSignColor } = props;
 
   const { legs, description, distanceMeters, duration } = route;
   const durationNumber = parseInt(duration.replaceAll("s", ""));
@@ -28,16 +27,14 @@ const RouteAccordion = (props: RouteAccordionProps) => {
       bgColor="transparent"
     >
       <Accordion.ItemTrigger padding={0}>
-        <Checkbox.Root
-          variant="subtle"
+        <RadioGroup.Item
+          value={String(routeIndex)}
           width="100%"
           onClick={(e) => e.stopPropagation()}
-          checked={isRouteSelected}
-          onCheckedChange={onRouteChecked}
         >
-          <Checkbox.HiddenInput />
-          <Checkbox.Control />
-          <Checkbox.Label width="100%">
+          <RadioGroup.ItemHiddenInput />
+          <RadioGroup.ItemIndicator />
+          <RadioGroup.ItemText width="100%">
             <RoadSign
               bgColor={roadSignColor}
               signText={`Via ${formatDirections(description)}`}
@@ -45,8 +42,8 @@ const RouteAccordion = (props: RouteAccordionProps) => {
               distance={formattedDistance}
               duration={formattedDuration}
             />
-          </Checkbox.Label>
-        </Checkbox.Root>
+          </RadioGroup.ItemText>
+        </RadioGroup.Item>
         <Accordion.ItemIndicator />
       </Accordion.ItemTrigger>
       <Accordion.ItemContent>

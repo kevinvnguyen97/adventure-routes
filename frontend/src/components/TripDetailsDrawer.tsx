@@ -8,8 +8,8 @@ type TripDetailsProps = {
   isInfoVisible: boolean;
   setIsInfoVisible: (isInfoVisible: boolean) => void;
   routes: GoogleRoute[];
-  areRoutesSelected: boolean[];
-  setAreRoutesSelected: (areRoutesSelected: boolean[]) => void;
+  selectedRouteIndex: number;
+  setSelectedRouteIndex: (routeIndex: number) => void;
   tab: string;
   setTab: (tab: string) => void;
 };
@@ -19,8 +19,8 @@ const TripDetailsDrawer = (props: TripDetailsProps) => {
     isInfoVisible,
     setIsInfoVisible,
     routes,
-    areRoutesSelected,
-    setAreRoutesSelected,
+    selectedRouteIndex,
+    setSelectedRouteIndex,
     tab,
     setTab,
   } = props;
@@ -60,8 +60,8 @@ const TripDetailsDrawer = (props: TripDetailsProps) => {
               tab={tab}
               setTab={setTab}
               routes={routes}
-              areRoutesSelected={areRoutesSelected}
-              setAreRoutesSelected={setAreRoutesSelected}
+              selectedRouteIndex={selectedRouteIndex}
+              setSelectedRouteIndex={setSelectedRouteIndex}
             />
           </Drawer.Body>
         </Drawer.Content>
