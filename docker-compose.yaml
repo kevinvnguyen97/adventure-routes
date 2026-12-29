@@ -25,11 +25,7 @@ services:
         - "linux/amd64"
         - "linux/arm64"
     ports:
-      - "5173:5173"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-      - ./shared:/shared
+      - "5173:80"
 
   mongodb:
     image: mongo:latest
